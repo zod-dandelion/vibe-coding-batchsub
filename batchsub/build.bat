@@ -29,12 +29,6 @@ if errorlevel 1 (
   echo [pre] windnd found. GUI drag-drop support will be included.
 )
 
-if not exist "%PROJECT_ROOT%bin\ffmpeg.exe" (
-  echo [ERROR] Required runtime file missing: bin\ffmpeg.exe
-  popd
-  exit /b 1
-)
-
 if not exist "%PROJECT_ROOT%models\" (
   if exist "%PROJECT_ROOT%models.zip" (
     echo [pre] models\ missing, expanding models.zip...
@@ -64,6 +58,7 @@ if errorlevel 1 goto :fail
 set DIST_DIR=%PROJECT_ROOT%dist\batchsub
 set MODELS_ZIP=%PROJECT_ROOT%dist\models.zip
 set APP_ZIP=%PROJECT_ROOT%dist\batchsub.zip
+set ZIP_FINALIZER=%PROJECT_ROOT%scripts\finalize_zip.ps1
 
 echo [post] Copying required runtime assets...
 copy /Y "%PROJECT_ROOT%configs\config.example.yaml" "%DIST_DIR%\config.example.yaml" >nul
@@ -93,27 +88,25 @@ if not exist "%MODELS_ZIP%" (
   goto :fail
 )
 
-echo [post] Creating runtime archive...
-if exist "%APP_ZIP%" del /f /q "%APP_ZIP%" >nul 2>nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "Compress-Archive -Path 'dist\\batchsub' -DestinationPath 'dist\\batchsub.zip' -Force"
-if errorlevel 1 goto :fail
-if not exist "%APP_ZIP%" (
-  echo [ERROR] Failed to create runtime archive: %APP_ZIP%
-  goto :fail
-)
-
 echo [post] Pruning development-only artifacts in runtime bundle...
 for /d /r "%DIST_DIR%\_internal" %%D in (tests test testing __pycache__) do (
   if exist "%%D" rmdir /s /q "%%D"
 )
 del /s /q "%DIST_DIR%\_internal\*.pyc" >nul 2>nul
 
-echo [post] Verifying required runtime assets...
-if not exist "%DIST_DIR%\_internal\bin\ffmpeg.exe" (
-  echo [ERROR] Packaged ffmpeg missing: %DIST_DIR%\_internal\bin\ffmpeg.exe
+echo [post] Creating runtime archive...
+if not exist "%ZIP_FINALIZER%" (
+  echo [ERROR] Missing zip finalizer script: %ZIP_FINALIZER%
   goto :fail
 )
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ZIP_FINALIZER%" -Source "dist\batchsub" -TempDestination "dist\batchsub.tmp.zip" -FinalDestination "dist\batchsub.zip"
+if errorlevel 1 goto :fail
+if not exist "%APP_ZIP%" (
+  echo [ERROR] Failed to create runtime archive: %APP_ZIP%
+  goto :fail
+)
+
+echo [post] Verifying required runtime assets...
 if not exist "%MODELS_ZIP%" (
   echo [ERROR] Packaged models archive missing: %MODELS_ZIP%
   goto :fail

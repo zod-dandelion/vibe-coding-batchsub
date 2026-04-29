@@ -46,7 +46,7 @@ runtime:
   timeout_per_file: 3600
   continue_on_error: true
 
-  # auto: 显式路径 > 程序目录 bin/ffmpeg.exe > 系统 PATH
+  # auto: 显式路径 > 程序目录/_internal > 系统 PATH
   ffmpeg_path: auto
 
 # 状态持久化（断点续传）

@@ -37,12 +37,6 @@ config_example = project_root / "configs" / "config.example.yaml"
 if config_example.exists():
     datas.append((str(config_example), "."))
 
-# 内置 ffmpeg
-bundled_ffmpeg = project_root / "bin" / "ffmpeg.exe"
-if not bundled_ffmpeg.exists():
-    raise FileNotFoundError(f"缺少必需的内置 ffmpeg: {bundled_ffmpeg}")
-binaries.append((str(bundled_ffmpeg), "bin"))
-
 
 a = Analysis(
     [str(entry_script)],
@@ -53,14 +47,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[
-        "pytest",
-        "_pytest",
-        "py",
-        "numpy.tests",
-        "tkinter.test",
-        "setuptools.tests",
-    ],
+    excludes=["pytest", "_pytest", "py", "numpy.tests", "tkinter.test", "setuptools.tests"],
     noarchive=False,
     optimize=0,
 )

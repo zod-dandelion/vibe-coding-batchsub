@@ -32,6 +32,29 @@ pip install -e .
 1. 直接复制 `configs/config.example.yaml` 为 `config.yaml`。
 2. 根据本地目录修改 `input.root`、`output.mode`、`runtime.ffmpeg_path`、`model.path`。
 3. 如果使用自动模型检测，可保留 `model.path: auto`，并把模型放到程序目录 `models/`、用户目录 `models/` 或通过 `WHISPER_MODELS_DIR` 指定。
+4. 如果本机没有系统级 FFmpeg，请先安装 FFmpeg，并把 `runtime.ffmpeg_path` 指向 `ffmpeg.exe` 的完整路径。
+
+### FFmpeg 配置
+
+开发环境不再要求仓库内自带 `bin/ffmpeg.exe`。`runtime_env.py` 会按下面顺序解析：
+
+1. `runtime.ffmpeg_path` 显式路径。
+2. 程序目录或打包目录中的 `bin/ffmpeg.exe`、`_internal/bin/ffmpeg.exe`。
+3. 系统 `PATH` 中的 `ffmpeg`。
+
+推荐做法是把 FFmpeg 解压到独立目录，然后在 `config.yaml` 中显式配置：
+
+```yaml
+runtime:
+  ffmpeg_path: C:/tools/ffmpeg/bin/ffmpeg.exe
+```
+
+Windows 下也可以临时把 FFmpeg 目录加入 `PATH`：
+
+```powershell
+$env:PATH = "C:\tools\ffmpeg\bin;$env:PATH"
+ffmpeg -version
+```
 
 ## 核心架构
 
@@ -72,7 +95,6 @@ batchsub/
 │  └─ batchsub_entry.py       # PyInstaller 入口
 ├─ tests/                     # 测试专用目录
 ├─ configs/config.example.yaml# 发布模板配置
-├─ bin/ffmpeg.exe             # 内置 FFmpeg
 ├─ models/faster-whisper-medium/
 ├─ build.bat                  # Windows 打包脚本
 ├─ batchsub.spec              # PyInstaller 配置
@@ -115,7 +137,7 @@ cmd /c build.bat
 - 打包主程序。
 - 复制 `configs/config.example.yaml`。
 - 复制完整 `models/`。
-- 要求 `bin/ffmpeg.exe` 必须存在。
+- 不再把 `ffmpeg.exe` 捆绑进 `dist/batchsub/`。
 
 ## 贡献说明
 
@@ -128,7 +150,6 @@ cmd /c build.bat
 ## 已知约束
 
 - GUI 依赖 Tk，某些无图形环境下需要跳过 GUI 冒烟。
-- FFmpeg 默认优先级是显式路径、程序内置、系统 PATH。
+- FFmpeg 默认优先级是显式路径、程序目录、系统 PATH。
 - 模型自动发现依赖 `models/` 或 `WHISPER_MODELS_DIR`。
 - Windows onedir 产物中，资源可能落在 `_internal/` 下，代码已兼容该布局。
-
