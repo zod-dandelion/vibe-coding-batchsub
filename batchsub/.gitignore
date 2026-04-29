@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+models/
+dist/
+build/
+*.egg
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志
+*.log
+batchsub.log
+
+# 临时文件
+*.tmp
+*.temp
+*_temp.wav
+*_temp.mp3
+
+# 本地配置
+configs/config.local.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+

@@ -1,0 +1,126 @@
+# batchsub 配置示例（v3）
+# 复制为 config.yaml 后按需修改
+
+model:
+  # 可设置为具体模型目录，或 auto 自动检测
+  path: auto
+  device: auto              # auto|cuda|cpu
+  compute_type: auto        # auto|float16|int8
+
+input:
+  # 相对路径将按“配置文件所在目录”解析
+  root: ./videos
+  recursive: true
+  exts:
+    - mp4
+    - mkv
+    - mov
+    - avi
+    - flv
+    - webm
+
+output:
+  mode: source_dir          # source_dir|root_dir
+  root: ./output            # 仅 mode=root_dir 时生效
+  overwrite: skip           # skip|force|backup
+  formats:
+    - srt
+    # - txt
+
+runtime:
+  pipeline:
+    # auto：extract=min(12,cpu_count), transcribe=gpu_count/cpu_count//2, write=max(3,transcribe)
+    extract_workers: auto
+    transcribe_workers: auto
+    write_workers: auto
+    queue_size: 10
+
+  # 指定 GPU 亲和列表，示例 [0,1]；为空时自动探测
+  gpu_affinity: []
+
+  # auto: float16 失败降级 int8；strict: 不降级；memory_adaptive: 失败时优先降 worker 再降精度
+  compute_fallback_policy: auto
+
+  temp_dir: ""
+  retry_on_failure: 1
+  timeout_per_file: 3600
+  continue_on_error: true
+
+  # auto: 显式路径 > 程序目录 bin/ffmpeg.exe > 系统 PATH
+  ffmpeg_path: auto
+
+# 状态持久化（断点续传）
+state:
+  enabled: true
+  # auto: 配置文件所在目录下 .batchsub-state.db
+  db_path: auto
+
+transcribe:
+  language: auto
+  vad_filter: true
+  beam_size: 5
+  best_of: 5
+  temperature: 0.0
+  condition_on_previous_text: true
+  initial_prompt: "以下是普通话的句子。"
+
+audio_extraction:
+  sample_rate: 16000
+  channels: 1
+  format: wav
+  normalize: false
+
+subtitle_format:
+  max_chars_per_line: 42
+  max_lines_per_subtitle: 2
+  min_duration_ms: 500
+  merge_short_segments: true
+
+subtitle_tools:
+  translation:
+    enabled: false
+    provider: openai_compatible
+    base_url: https://api.openai.com/v1
+    model: gpt-4.1-mini
+    api_key: ""
+    api_key_env: OPENAI_API_KEY
+    target_lang: zh-CN
+    batch_token_limit: 2500
+    request_timeout_sec: 60
+    max_retries: 3
+    backoff_base_sec: 1
+    backoff_max_sec: 16
+  alignment:
+    enabled: false
+    mode: hybrid            # rule|llm|hybrid
+    max_gap_ms: 400
+    punctuation_priority: true
+  timing:
+    shift_ms: 0
+    merge_threshold_ms: 300
+    split_max_chars: 42
+  convert:
+    preserve_ass_style: true
+    ass_style_fallback: warn_and_drop
+  video_output:
+    default_mode: mux       # mux|burn
+    burn_video_codec: libx264
+    burn_crf: 23
+    burn_preset: medium
+    burn_font: ""
+    burn_timeout_ratio: 5.0
+  extract:
+    preferred_langs:
+      - zh
+      - en
+    fallback_all_streams: true
+    skip_image_subtitles: true
+  output_naming:
+    template: "{stem}.{suffix}.{ext}"
+    translation_suffix_template: "{lang}"
+    bilingual_suffix: bilingual
+    converted_suffix: converted
+    extracted_suffix: extracted
+    never_overwrite: true
+
+

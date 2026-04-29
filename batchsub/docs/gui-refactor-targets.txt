@@ -1,0 +1,78 @@
+GUI App Refactor Analysis
+=========================
+Date: 2026-04-29
+File: src/batchsub/gui_app.py
+
+Summary Statistics
+------------------
+Total lines: 4647
+Total functions: 135
+Functions >80 lines: 10
+
+Long Functions (>80 lines)
+---------------------------
+Priority targets for refactoring:
+
+1. def _setup_styles(self) -> None:
+   Lines: 535-1094
+   Length: 560 lines
+   Priority: CRITICAL - Extremely long, likely contains multiple responsibilities
+
+2. def _build_right_panel(self, parent: ttk.Labelframe) -> None:
+   Lines: 2040-2368
+   Length: 329 lines
+   Priority: HIGH - UI construction should be modular
+
+3. def __init__(self, root: tk.Tk, config_path: str | None = None) -> None:
+   Lines: 168-443
+   Length: 276 lines
+   Priority: CRITICAL - Initialization logic is too complex, needs decomposition
+
+4. def _build_center_panel(self, parent: ttk.Frame) -> None:
+   Lines: 1810-2039
+   Length: 230 lines
+   Priority: HIGH - UI construction should be modular
+
+5. def _apply_gui_config(self) -> bool:
+   Lines: 3364-3517
+   Length: 154 lines
+   Priority: MEDIUM - Configuration logic can be split
+
+6. def _execute_translate(self) -> None:
+   Lines: 4136-4236
+   Length: 101 lines
+   Priority: MEDIUM - Business logic should be extracted
+
+7. def _init_option_vars(self) -> None:
+   Lines: 1520-1611
+   Length: 92 lines
+   Priority: LOW - Initialization code, but still refactorable
+
+8. def _ensure_check_indicator_assets(self, style: ttk.Style) -> None:
+   Lines: 1123-1214
+   Length: 92 lines
+   Priority: LOW - Asset management, could be extracted
+
+9. def _rebalance_main_pane_layout(self) -> None:
+   Lines: 2567-2650
+   Length: 84 lines
+   Priority: LOW - Layout logic
+
+10. def _handle_event(self, event: Event) -> None:
+    Lines: 4534-4616
+    Length: 83 lines
+    Priority: LOW - Event handling, just over threshold
+
+Refactoring Recommendations
+----------------------------
+1. Extract _setup_styles into a separate StyleManager class
+2. Split UI building methods into smaller component builders
+3. Extract business logic from UI event handlers
+4. Consider separating configuration management
+5. Create helper classes for asset management
+
+Next Steps
+----------
+- Review each function to identify extraction opportunities
+- Create new modules/classes for separated concerns
+- Maintain backward compatibility during refactoring

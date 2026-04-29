@@ -1,0 +1,13 @@
+# batchsub 依赖清单
+# 安装方式: pip install -r requirements.txt
+
+# 核心依赖
+faster-whisper>=1.0.0       # 语音转写引擎（基于 CTranslate2）
+PyYAML>=6.0                 # YAML 配置解析
+openai>=1.0,<2.0            # OpenAI 兼容 API 客户端（字幕翻译）
+pysubs2>=1.8,<2.0           # 字幕解析与格式转换
+windnd>=1.0.7; platform_system=="Windows"   # GUI 拖拽支持（Windows）
+
+# 打包依赖（执行 build.bat 时需要）
+pyinstaller>=6.0
+

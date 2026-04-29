@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "batchsub"
+version = "0.1.0"
+description = "FFmpeg + Faster-Whisper 本地视频字幕批处理工具"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "batchsub contributors" }]
+dependencies = [
+  "faster-whisper>=1.0.0",
+  "PyYAML>=6.0",
+  "openai>=1.0,<2.0",
+  "pysubs2>=1.8,<2.0",
+]
+
+[project.optional-dependencies]
+gui = ["windnd>=1.0.7"]
+
+[project.scripts]
+batchsub = "batchsub.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
